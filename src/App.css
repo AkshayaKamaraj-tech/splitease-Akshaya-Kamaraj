@@ -481,3 +481,62 @@ button {
     margin: 12px 0;
   }
 }
+/* Refined typography */
+
+.app-title {
+  font-size: 32px;
+}
+
+.app-tagline {
+  font-size: 12px;
+}
+
+.section-title {
+  font-size: 19px;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+input,
+select {
+  font-size: 14px;
+}
+
+button {
+  font-size: 13px;
+}
+
+.expense-item,
+.member-card {
+  font-size: 13px;
+}
+
+/* Mobile typography */
+@media (max-width: 600px) {
+  .app-title {
+    font-size: 27px;
+  }
+
+  .section-title {
+    font-size: 17px;
+  }
+
+  h3 {
+    font-size: 15px;
+  }
+
+  p {
+    font-size: 13px;
+  }
+
+  button {
+    font-size: 13px;
+  }
+}
