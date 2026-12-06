@@ -9,19 +9,37 @@ function App() {
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState('');
   const [expenses, setExpenses] = useState([]); 
+  const [error, setError] = useState('');
 
   function addMember() {
-    setMembers([...members, currentMember]); //setMembers creates a new array with the current members and adds the new member to it
-    setCurrentMember(''); //clear the input field after adding the member
-  }
+  const memberName = currentMember.trim();
 
-  function removeMember() {
-    setMembers(members.filter(member => member !== currentMember)); //filter out the member to be removed
-    setCurrentMember(''); //clear the input field after removing the member
+  if (memberName && !members.some(member => member.name === memberName)) {
+    setMembers([...members, { name: memberName, isActive: true }]);
+    setCurrentMember('');
   }
+}
+    function removeMember() {
+  setMembers(members.map(member =>
+    member.name === currentMember && member.isActive
+      ? { ...member, isActive: false }
+      : member
+  ));
+
+  setCurrentMember('');
+}
 
   function addExpense() {
-    if (description && amount && paidBy) {
+    if (Number(amount) < 0) {
+    setError('Negative amounts are not allowed!');
+    setDescription('');
+    setAmount('');
+    setPaidBy('');
+
+    return;
+  }
+    if (description.trim() && amount !== '' && Number(amount) >= 0 && paidBy){
+      setError(''); //clear any previous error messages
       const newExpense = { description, amount: parseFloat(amount), paidBy };
       setExpenses([...expenses, newExpense]); //add the new expense to the expenses array
       setDescription(''); //clear the input fields after adding the expense
@@ -35,25 +53,43 @@ function App() {
   return (
     <div className="app-container">
       <h1 className="app-title">SplitEasy: Goa Trip</h1>
+      <div className="trip-section">
+      <h2 className="section-title">Trip Details</h2>
       <p>Number of days: {days}</p>
       <button onClick={() => setDays(days + 1)}>Add a Day</button>
-      <button onClick={() => setDays(days - 1)}>Remove a Day from the Trip</button>
+      <button onClick={() => setDays(days>0 ? days - 1 : 0)}>Remove a Day from the Trip</button>
+      </div>
       <input type="text" placeholder="Enter member name" value={currentMember}
         onChange={(e) => setCurrentMember(e.target.value)} />
       <input type="text" placeholder="Enter expense description" value={description}
         onChange={(e) => setDescription(e.target.value)} />
-      <input type="number" placeholder="Enter amount paid" value={amount}
-        onChange={(e) => setAmount(e.target.value)} />
+      <input type="number" min="0" step="0.01" placeholder="Enter amount paid" value={amount}
+        onChange={(e) => {setAmount(e.target.value); 
+         setError('');}}
+          />
       <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
         <option value="">Who paid?</option>
-        {members.map((member, index) => (
-          <option key={index} value={member}>{member}</option>
-        ))}
+       {members
+  .filter(member => member.isActive)
+  .map((member, index) => (
+    <option key={index} value={member.name}>
+      {member.name}
+    </option>
+  ))}
         </select>
       <button onClick={addMember}>Add Member</button>
       <button onClick={removeMember}>Remove Member</button>
       <button className="add-expense-btn" onClick={addExpense}>Add Expense</button>
-      <h2 className="member-list">Members: {members.join(" , ")}</h2>
+      {error && <p className="error-message">{error}</p>}
+      <div className="members-section">
+    <h2 className="section-title">Members</h2>
+     {members.map((member, index) => (
+  <p key={index} className="member-name">
+    {member.name} {member.isActive ? '' : '(Removed)'}
+  </p>
+))}
+</div> 
+      <div className="expenses-section">
       <h2 className="section-title">Expense List</h2>
       {expenses.map((expense, index) => (
         <div className="expense-item" key={index}>
@@ -62,15 +98,18 @@ function App() {
           <p>Paid By: {expense.paidBy}</p>
           </div>
       ))}
+      </div>
       {members.map((member, index) => {
         const amountFiltered = expenses
-          .filter(expense => expense.paidBy === member)
+          .filter(expense => expense.paidBy === member.name)
           .reduce((sum, expense) => sum + expense.amount, 0);
         const balance = amountFiltered - equalShare;
 
         return (
           <div className="member-card" key={index}>
-            <h3>{member}</h3>
+            <h3>
+  {member.name} {member.isActive ? '' : '(Removed)'}
+</h3>
             <p>Amount Paid: ₹{amountFiltered}</p>
             <p>Balance: ₹{balance.toFixed(2)}
             {balance > 0 ? " (Gets back)" : balance < 0 ? " (Owes)" : " (Settled)"}
