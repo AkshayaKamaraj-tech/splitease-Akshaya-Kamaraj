@@ -10,18 +10,24 @@ function App() {
   const [paidBy, setPaidBy] = useState('');
   const [expenses, setExpenses] = useState([]); 
   const [error, setError] = useState('');
+  const [category, setCategory] = useState('');
 
-  function addMember() {
+ function addMember() {
   const memberName = currentMember.trim();
 
-  if (memberName && !members.some(member => member.name === memberName)) {
+  if (
+    memberName &&
+    !members.some(
+      member => member.name.toLowerCase() === memberName.toLowerCase()
+    )
+  ) {
     setMembers([...members, { name: memberName, isActive: true }]);
     setCurrentMember('');
   }
 }
     function removeMember() {
   setMembers(members.map(member =>
-    member.name === currentMember && member.isActive
+   member.name.toLowerCase() === currentMember.trim().toLowerCase() && member.isActive
       ? { ...member, isActive: false }
       : member
   ));
@@ -29,26 +35,53 @@ function App() {
   setCurrentMember('');
 }
 
-  function addExpense() {
-    if (Number(amount) < 0) {
+function addExpense() {
+  if (Number(amount) < 0) {
     setError('Negative amounts are not allowed!');
-    setDescription('');
-    setAmount('');
-    setPaidBy('');
-
     return;
   }
-    if (description.trim() && amount !== '' && Number(amount) >= 0 && paidBy){
-      setError(''); //clear any previous error messages
-      const newExpense = { description, amount: parseFloat(amount), paidBy };
-      setExpenses([...expenses, newExpense]); //add the new expense to the expenses array
-      setDescription(''); //clear the input fields after adding the expense
-      setAmount('');
-      setPaidBy('');
-    }}
+
+  if (!description.trim() || !isNaN(description.trim())) {
+    setError('Please enter a valid expense description!');
+    return;
+  }
+
+  if (!category) {
+    setError('Please select an expense category!');
+    return;
+  }
+
+  if (amount === '' || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    setError('Please enter a valid amount!');
+    return;
+  }
+
+  if (!paidBy) {
+    setError('Please select who paid!');
+    return;
+  }
+
+  setError('');
+
+  const newExpense = {
+    description: description.trim(),
+    amount: parseFloat(amount),
+    paidBy,
+    category,
+    participants: members
+      .filter(member => member.isActive)
+      .map(member => member.name)
+  };
+
+  setExpenses([...expenses, newExpense]);
+
+  setDescription('');
+  setAmount('');
+  setPaidBy('');
+  setCategory('');
+}
 
     const totalExpenses = expenses.reduce((total, expense) => total + expense.amount, 0);
-    const equalShare = members.length !== 0 ? totalExpenses / members.length : 0;
 
   return (
     <div className="app-container">
@@ -61,7 +94,16 @@ function App() {
       </div>
       <input type="text" placeholder="Enter member name" value={currentMember}
         onChange={(e) => setCurrentMember(e.target.value)} />
-      <input type="text" placeholder="Enter expense description" value={description}
+    <select value={category} onChange={(e) => setCategory(e.target.value)}>
+  <option value="">Select Category</option>
+  <option value="Food">🍔 Food</option>
+  <option value="Transport">🚕 Transport</option>
+  <option value="Accommodation">🏨 Accommodation</option>
+  <option value="Shopping">🛍️ Shopping</option>
+  <option value="Entertainment">🎉 Entertainment</option>
+  <option value="Other">📦 Other</option>
+</select>
+      <input type="text" placeholder="Enter expense details" value={description}
         onChange={(e) => setDescription(e.target.value)} />
       <input type="number" min="0" step="0.01" placeholder="Enter amount paid" value={amount}
         onChange={(e) => {setAmount(e.target.value); 
@@ -96,6 +138,7 @@ function App() {
           <h3>{expense.description}</h3>
           <p>Amount: ₹{expense.amount}</p>
           <p>Paid By: {expense.paidBy}</p>
+          <p>Category: {expense.category}</p>
           </div>
       ))}
       </div>
@@ -103,7 +146,14 @@ function App() {
         const amountFiltered = expenses
           .filter(expense => expense.paidBy === member.name)
           .reduce((sum, expense) => sum + expense.amount, 0);
-        const balance = amountFiltered - equalShare;
+          const totalShare = expenses
+  .filter(expense => expense.participants.includes(member.name))
+  .reduce(
+    (sum, expense) => sum + expense.amount / expense.participants.length,
+    0
+  );
+
+       const balance = amountFiltered - totalShare;
 
         return (
           <div className="member-card" key={index}>
@@ -118,9 +168,7 @@ function App() {
         );
       })}
       <h4 className="summary-text">Total Expenses: ₹{totalExpenses}</h4>
-      <h4 className="summary-text">Equal Share: ₹{equalShare.toFixed(2)}</h4>
     </div>
   );
 }
-
 export default App;
