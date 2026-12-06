@@ -81,56 +81,122 @@ function addExpense() {
   setCategory('');
 }
 
+function deleteExpense(index) {
+  setExpenses(prevExpenses =>
+    prevExpenses.filter((_, i) => i !== index)
+  );
+}
+
     const totalExpenses = expenses.reduce((total, expense) => total + expense.amount, 0);
 
   return (
     <div className="app-container">
-      <h1 className="app-title">SplitEasy: Goa Trip</h1>
+      <div className="header">
+        <div className="title-sparkles">
+  <span>✦</span>
+  <span>✧</span>
+  <span>⋆</span>
+  <span>✦</span>
+  <span>✧</span>
+  <span>⋆</span>
+  <span>✦</span>
+  <span>✧</span>
+</div>
+  <h1 className="app-title">SplitEase</h1>
+  <p className="app-tagline">
+    Every trip. Every expense. Easily split.
+  </p>
+</div>
       <div className="trip-section">
       <h2 className="section-title">Trip Details</h2>
       <p>Number of days: {days}</p>
       <button onClick={() => setDays(days + 1)}>Add a Day</button>
       <button onClick={() => setDays(days>0 ? days - 1 : 0)}>Remove a Day from the Trip</button>
       </div>
+     <div className="members-section">
+      <h2 className="section-title">Manage Members</h2>
       <input type="text" placeholder="Enter member name" value={currentMember}
         onChange={(e) => setCurrentMember(e.target.value)} />
-    <select value={category} onChange={(e) => setCategory(e.target.value)}>
-  <option value="">Select Category</option>
-  <option value="Food">🍔 Food</option>
-  <option value="Transport">🚕 Transport</option>
-  <option value="Accommodation">🏨 Accommodation</option>
-  <option value="Shopping">🛍️ Shopping</option>
-  <option value="Entertainment">🎉 Entertainment</option>
-  <option value="Other">📦 Other</option>
-</select>
-      <input type="text" placeholder="Enter expense details" value={description}
-        onChange={(e) => setDescription(e.target.value)} />
-      <input type="number" min="0" step="0.01" placeholder="Enter amount paid" value={amount}
-        onChange={(e) => {setAmount(e.target.value); 
-         setError('');}}
-          />
-      <select value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
-        <option value="">Who paid?</option>
-       {members
-  .filter(member => member.isActive)
-  .map((member, index) => (
-    <option key={index} value={member.name}>
-      {member.name}
-    </option>
+          <div className="member-buttons">
+    <button onClick={addMember}>Add Member</button>
+    <button onClick={removeMember}>Remove Member</button>
+  </div>
+
+  <h3>Members</h3>
+
+  {members.map((member, index) => (
+    <p key={index} className="member-name">
+      {member.name} {member.isActive ? '' : '(Removed)'}
+    </p>
   ))}
-        </select>
-      <button onClick={addMember}>Add Member</button>
-      <button onClick={removeMember}>Remove Member</button>
-      <button className="add-expense-btn" onClick={addExpense}>Add Expense</button>
-      {error && <p className="error-message">{error}</p>}
-      <div className="members-section">
-    <h2 className="section-title">Members</h2>
-     {members.map((member, index) => (
-  <p key={index} className="member-name">
-    {member.name} {member.isActive ? '' : '(Removed)'}
-  </p>
-))}
-</div> 
+</div>
+<div className="add-expense-section">
+
+  <h2 className="section-title">Add Expense</h2>
+
+  {/* Expense Category */}
+  <select
+    value={category}
+    onChange={(e) => setCategory(e.target.value)}
+  >
+    <option value="">Select Category</option>
+    <option value="Food">🍔 Food</option>
+    <option value="Transport">🚕 Transport</option>
+    <option value="Accommodation">🏨 Accommodation</option>
+    <option value="Shopping">🛍️ Shopping</option>
+    <option value="Entertainment">🎉 Entertainment</option>
+    <option value="Other">📦 Other</option>
+  </select>
+
+  {/* Expense Description */}
+  <input
+    type="text"
+    placeholder="Enter expense details"
+    value={description}
+    onChange={(e) => setDescription(e.target.value)}
+  />
+
+  {/* Expense Amount */}
+  <input
+    type="number"
+    min="0"
+    step="0.01"
+    placeholder="Enter amount paid"
+    value={amount}
+    onChange={(e) => {
+      setAmount(e.target.value);
+      setError('');
+    }}
+  />
+
+  {/* Who Paid */}
+  <select
+    value={paidBy}
+    onChange={(e) => setPaidBy(e.target.value)}
+  >
+    <option value="">Who paid?</option>
+
+    {members
+      .filter(member => member.isActive)
+      .map((member, index) => (
+        <option key={index} value={member.name}>
+          {member.name}
+        </option>
+      ))}
+  </select>
+
+  {/* Add Expense Button */}
+  <button
+    className="add-expense-btn"
+    onClick={addExpense}
+  >
+    Add Expense
+  </button>
+
+  {/* Error Message */}
+  {error && <p className="error-message">{error}</p>}
+
+</div>
       <div className="expenses-section">
       <h2 className="section-title">Expense List</h2>
       {expenses.map((expense, index) => (
@@ -139,6 +205,10 @@ function addExpense() {
           <p>Amount: ₹{expense.amount}</p>
           <p>Paid By: {expense.paidBy}</p>
           <p>Category: {expense.category}</p>
+
+           <button onClick={() => deleteExpense(index)}>
+      Delete
+    </button>
           </div>
       ))}
       </div>
