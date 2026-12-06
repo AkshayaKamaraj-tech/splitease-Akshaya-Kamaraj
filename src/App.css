@@ -57,9 +57,9 @@ body {
   content: "✈";
   position: absolute;
   left: 2%;
-  top: 7px;
+  top: 2px;
   font-size: 25px;
-  color: #FF4F9A;
+  color: hsl(334, 100%, 65%);
   transform: rotate(-15deg);
 }
 
