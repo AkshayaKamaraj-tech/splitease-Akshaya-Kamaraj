@@ -1,3 +1,4 @@
+import './App.css';
 import { useState } from 'react';
 
 function App() {
@@ -32,8 +33,8 @@ function App() {
     const equalShare = members.length !== 0 ? totalExpenses / members.length : 0;
 
   return (
-    <div>
-      <h1>SplitEasy: Goa Trip</h1>
+    <div className="app-container">
+      <h1 className="app-title">SplitEasy: Goa Trip</h1>
       <p>Number of days: {days}</p>
       <button onClick={() => setDays(days + 1)}>Add a Day</button>
       <button onClick={() => setDays(days - 1)}>Remove a Day from the Trip</button>
@@ -51,11 +52,11 @@ function App() {
         </select>
       <button onClick={addMember}>Add Member</button>
       <button onClick={removeMember}>Remove Member</button>
-      <button onClick={addExpense}>Add Expense</button>
-      <p>Members: {members.join(" , ")}</p>
-      <h2>Expense List</h2>
+      <button className="add-expense-btn" onClick={addExpense}>Add Expense</button>
+      <h2 className="member-list">Members: {members.join(" , ")}</h2>
+      <h2 className="section-title">Expense List</h2>
       {expenses.map((expense, index) => (
-        <div key={index}>
+        <div className="expense-item" key={index}>
           <h3>{expense.description}</h3>
           <p>Amount: ₹{expense.amount}</p>
           <p>Paid By: {expense.paidBy}</p>
@@ -68,7 +69,7 @@ function App() {
         const balance = amountFiltered - equalShare;
 
         return (
-          <div key={index}>
+          <div className="member-card" key={index}>
             <h3>{member}</h3>
             <p>Amount Paid: ₹{amountFiltered}</p>
             <p>Balance: ₹{balance.toFixed(2)}
@@ -77,8 +78,8 @@ function App() {
           </div>
         );
       })}
-      <h4>Total Expenses: ₹{totalExpenses}</h4>
-      <h4>Equal Share: ₹{equalShare.toFixed(2)}</h4>
+      <h4 className="summary-text">Total Expenses: ₹{totalExpenses}</h4>
+      <h4 className="summary-text">Equal Share: ₹{equalShare.toFixed(2)}</h4>
     </div>
   );
 }
