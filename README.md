@@ -1,56 +1,176 @@
 # SplitEasy
 
-SplitEasy is a React app with an Express and MongoDB backend. People and expenses are stored in MongoDB and remain available after a page refresh.
+SplitEasy is a full-stack expense-splitting application built using React, Node.js, Express, and MongoDB.
+
+It helps users manage trip members, record shared expenses, track individual contributions, and view expense summaries. People and expenses are stored in MongoDB Atlas, ensuring that data persists even after refreshing the application.
+
+## Features
+
+- Add and remove trip members.
+- Record expenses with descriptions, amounts, categories, and payer details.
+- View all recorded expenses.
+- Delete expenses.
+- Track individual contributions and balances.
+- Store people and expenses persistently using MongoDB Atlas.
+- Validate user input and display meaningful error messages.
+
+## Tech Stack
+
+**Frontend**
+- React
+- Vite
+- CSS
+
+**Backend**
+- Node.js
+- Express.js
+- Mongoose
+
+**Database**
+- MongoDB Atlas
+
+## Project Structure
+
+```text
+SplitEasy/
+│
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── main.jsx
+│   ├── .env.example
+│   └── package.json
+│
+├── server/
+│   ├── models/
+│   │   ├── Person.js
+│   │   └── Expense.js
+│   ├── routes/
+│   │   ├── peopleRoutes.js
+│   │   └── expenseRoutes.js
+│   ├── .env.example
+│   ├── index.js
+│   └── package.json
+│
+├── .gitignore
+└── README.md
+```
 
 ## Requirements
 
-- Node.js 20.19+ or 22.12+ (Vite 8 requirement)
-- A MongoDB Atlas connection string
+- Node.js 20.19+ or 22.12+
+- MongoDB Atlas account
+- npm
 
-## Configure MongoDB
+## Setup Instructions
 
-1. Create a free Atlas cluster, database user, and network access entry for your current IP.
-2. If `server/.env` does not already exist, copy `server/.env.example` to `server/.env`. If it exists, keep it and check that it has a `MONGO_URI` entry.
-3. Put your Atlas connection string in `MONGO_URI`. Replace the placeholders and URL-encode special characters in the password. Keep `server/.env` private; it is ignored by Git.
+### 1. Clone the Repository
 
-## Run the app
+```bash
+git clone <your-github-repository-url>
+cd spliteasy
+```
 
-Open two terminals from the repository root.
+### 2. Configure the Backend
 
-Terminal 1, start the API:
+Navigate to the server folder:
 
-```powershell
+```bash
 cd server
 npm install
-npm run dev
 ```
 
-The API connects to MongoDB before it starts listening on port 5000. The root URL `http://localhost:5000/` should say that SplitEasy is running.
+Create a `.env` file using `.env.example`.
 
-Terminal 2, start React:
+Configure the following variables:
 
-```powershell
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Replace the MongoDB placeholder with your actual Atlas connection string.
+
+Keep your `.env` file private. Never commit database credentials to GitHub.
+
+### 3. Configure the Frontend
+
+Open another terminal from the project root:
+
+```bash
 cd client
 npm install
+```
+
+Create a `.env` file using `.env.example`:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### 4. Run the Application
+
+Start the backend:
+
+```bash
+cd server
 npm run dev
 ```
 
-Open the local URL printed by Vite. In development, Vite forwards `/api` requests to `http://localhost:5000`. To use another API origin, create `client/.env` with `VITE_API_URL=https://your-api.example/api`. If the client and API have different origins, set `CLIENT_ORIGIN` in `server/.env` to the client origin.
+The backend connects to MongoDB before starting the server on port 5000.
 
-## API routes
+Start the frontend in a separate terminal:
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/api/people` | List people |
-| POST | `/api/people` | Add a person with `{ "name": "Aman" }` |
-| DELETE | `/api/people/:id` | Remove a person and expenses involving them |
-| GET | `/api/expenses` | List expenses, newest first |
-| POST | `/api/expenses` | Add an expense with `{ "description": "Dinner", "amount": 900, "paidBy": "Aman" }` |
-| PUT | `/api/expenses/:id` | Edit an expense |
+```bash
+cd client
+npm run dev
+```
+
+Open the local URL provided by Vite to access SplitEasy.
+
+## Frontend and Backend Integration
+
+The React frontend communicates with the Express backend through REST API endpoints.
+
+The backend processes requests, validates the data, and uses Mongoose to interact with MongoDB Atlas.
+
+When the application loads, the frontend retrieves existing people and expenses from the database. Any additions or deletions are sent to the backend and saved in MongoDB, allowing the data to persist across page refreshes.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/people` | Retrieve all people |
+| POST | `/api/people` | Add a new person |
+| DELETE | `/api/people/:id` | Delete a person and their associated expenses |
+| GET | `/api/expenses` | Retrieve all expenses, newest first |
+| POST | `/api/expenses` | Create a new expense |
+| PUT | `/api/expenses/:id` | Update an existing expense |
 | DELETE | `/api/expenses/:id` | Delete an expense |
 
-Expense requests require a non-empty description, an amount above zero, and an existing person for `paidBy`. Invalid input returns a clear 400 response; missing IDs return 404. The app also saves category and participant names so its existing category and balance views continue to work.
+### Validation
 
-## Route checks
+- Person names cannot be empty or duplicated.
+- Expense descriptions are required.
+- Expense amounts must be greater than zero.
+- The payer must be an existing person.
+- Invalid requests return appropriate error messages with HTTP 400 status codes.
+- Requests involving nonexistent IDs return HTTP 404 status codes.
 
-Use Postman or Thunder Client against `http://localhost:5000`. Add a person first, then use their exact name in the expense body. Check both successful requests and invalid cases (duplicate or empty person name, empty description, amount `0`, and an unknown `paidBy`). Use the `_id` returned by MongoDB for the edit and delete routes. Removing a person also removes expenses they paid for or participated in.
+## Testing
+
+The API endpoints were tested using Postman.
+
+Testing included:
+- Retrieving people and expenses.
+- Adding new people and expenses.
+- Preventing duplicate people.
+- Validating expense descriptions and amounts.
+- Rejecting unknown payers.
+- Updating and deleting expenses.
+- Deleting people and their associated expenses.
+- Verifying that data persists after refreshing the frontend.
+
+##
