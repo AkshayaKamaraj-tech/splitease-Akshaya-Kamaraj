@@ -1,5 +1,23 @@
+import { useEffect, useMemo, useState } from 'react';
 import './App.css';
-import { useState } from 'react';
+
+const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+
+async function request(path, options = {}) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...options.headers },
+    });
+  } catch {
+    throw new Error('Cannot reach the SplitEasy server. Check that the backend is running.');
+  }
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.message || 'The request could not be completed.');
+  return data;
+}
 
 function App() {
   const [days, setDays] = useState(1);
@@ -8,237 +26,212 @@ function App() {
   const [description, setDescription] = useState('');
   const [amount, setAmount] = useState('');
   const [paidBy, setPaidBy] = useState('');
-  const [expenses, setExpenses] = useState([]); 
-  const [error, setError] = useState('');
+  const [expenses, setExpenses] = useState([]);
   const [category, setCategory] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
- function addMember() {
-  const memberName = currentMember.trim();
+  useEffect(() => {
+    let active = true;
+    Promise.all([request('/people'), request('/expenses')])
+      .then(([peopleData, expenseData]) => {
+        if (!active) return;
+        setMembers(peopleData);
+        setExpenses(expenseData);
+        setError('');
+      })
+      .catch((loadError) => {
+        if (active) setError(loadError.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
-  if (
-    memberName &&
-    !members.some(
-      member => member.name.toLowerCase() === memberName.toLowerCase()
-    )
-  ) {
-    setMembers([...members, { name: memberName, isActive: true }]);
-    setCurrentMember('');
-  }
-}
-    function removeMember() {
-  setMembers(members.map(member =>
-   member.name.toLowerCase() === currentMember.trim().toLowerCase() && member.isActive
-      ? { ...member, isActive: false }
-      : member
-  ));
-
-  setCurrentMember('');
-}
-
-function addExpense() {
-  if (Number(amount) < 0) {
-    setError('Negative amounts are not allowed!');
-    return;
-  }
-
-  if (!description.trim() || !isNaN(description.trim())) {
-    setError('Please enter a valid expense description!');
-    return;
-  }
-
-  if (!category) {
-    setError('Please select an expense category!');
-    return;
-  }
-
-  if (amount === '' || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
-    setError('Please enter a valid amount!');
-    return;
+  async function addMember() {
+    const name = currentMember.trim();
+    if (!name) {
+      setError('Enter a name for the new member.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const person = await request('/people', { method: 'POST', body: JSON.stringify({ name }) });
+      setMembers((previous) => [...previous, person].sort((a, b) => a.name.localeCompare(b.name)));
+      setCurrentMember('');
+      setError('');
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
-  if (!paidBy) {
-    setError('Please select who paid!');
-    return;
+  async function removeMember() {
+    const name = currentMember.trim();
+    const person = members.find((member) => member.name.toLowerCase() === name.toLowerCase());
+    if (!person) {
+      setError('Enter the name of a member on this trip.');
+      return;
+    }
+    setSaving(true);
+    try {
+      await request(`/people/${person._id}`, { method: 'DELETE' });
+      setMembers((previous) => previous.filter((member) => member._id !== person._id));
+      setExpenses((previous) => previous.filter((expense) => expense.paidBy !== person.name && !expense.participants?.includes(person.name)));
+      if (paidBy === person.name) setPaidBy('');
+      setCurrentMember('');
+      setError('');
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
   }
 
-  setError('');
+  async function addExpense() {
+    if (!description.trim() || !isNaN(description.trim())) {
+      setError('Please enter a valid expense description!');
+      return;
+    }
+    if (!category) {
+      setError('Please select an expense category!');
+      return;
+    }
+    if (amount === '' || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+      setError('Please enter an amount above 0.');
+      return;
+    }
+    if (!paidBy) {
+      setError('Please select who paid!');
+      return;
+    }
 
-  const newExpense = {
-    description: description.trim(),
-    amount: parseFloat(amount),
-    paidBy,
-    category,
-    participants: members
-      .filter(member => member.isActive)
-      .map(member => member.name)
-  };
+    setSaving(true);
+    try {
+      const expense = await request('/expenses', {
+        method: 'POST',
+        body: JSON.stringify({
+          description: description.trim(),
+          amount: Number(amount),
+          paidBy,
+          category,
+          participants: members.map((member) => member.name),
+        }),
+      });
+      setExpenses((previous) => [expense, ...previous]);
+      setDescription('');
+      setAmount('');
+      setPaidBy('');
+      setCategory('');
+      setError('');
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
-  setExpenses([...expenses, newExpense]);
+  async function deleteExpense(id) {
+    setSaving(true);
+    try {
+      await request(`/expenses/${id}`, { method: 'DELETE' });
+      setExpenses((previous) => previous.filter((expense) => expense._id !== id));
+      setError('');
+    } catch (saveError) {
+      setError(saveError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
 
-  setDescription('');
-  setAmount('');
-  setPaidBy('');
-  setCategory('');
-}
+  const totalExpenses = useMemo(() => expenses.reduce((total, expense) => total + expense.amount, 0), [expenses]);
+  const activeNames = members.map((member) => member.name);
 
-function deleteExpense(index) {
-  setExpenses(prevExpenses =>
-    prevExpenses.filter((_, i) => i !== index)
-  );
-}
-
-    const totalExpenses = expenses.reduce((total, expense) => total + expense.amount, 0);
+  if (loading) {
+    return <main className="app-container"><p role="status">Loading your trip…</p></main>;
+  }
 
   return (
     <div className="app-container">
       <div className="header">
-        <div className="title-sparkles">
-  <span>✦</span>
-  <span>✧</span>
-  <span>⋆</span>
-  <span>✦</span>
-  <span>✧</span>
-  <span>⋆</span>
-  <span>✦</span>
-  <span>✧</span>
-</div>
-  <h1 className="app-title">SplitEase</h1>
-  <p className="app-tagline">
-    Every trip. Every expense. Easily split.
-  </p>
-</div>
+        <div className="title-sparkles"><span>✦</span><span>✧</span><span>⋆</span><span>✦</span><span>✧</span><span>⋆</span><span>✦</span><span>✧</span></div>
+        <h1 className="app-title">SplitEasy</h1>
+        <p className="app-tagline">Every trip. Every expense. Easily split.</p>
+      </div>
+
+      {error && <p className="error-message" role="alert">{error}</p>}
+
       <div className="trip-section">
-      <h2 className="section-title">Trip Details</h2>
-      <p>Number of days: {days}</p>
-      <button onClick={() => setDays(days + 1)}>Add a Day</button>
-      <button onClick={() => setDays(days>0 ? days - 1 : 0)}>Remove a Day from the Trip</button>
+        <h2 className="section-title">Trip Details</h2>
+        <p>Number of days: {days}</p>
+        <button onClick={() => setDays(days + 1)}>Add a Day</button>
+        <button onClick={() => setDays(Math.max(0, days - 1))}>Remove a Day from the Trip</button>
       </div>
-     <div className="members-section">
-      <h2 className="section-title">Manage Members</h2>
-      <input type="text" placeholder="Enter member name" value={currentMember}
-        onChange={(e) => setCurrentMember(e.target.value)} />
-          <div className="member-buttons">
-    <button onClick={addMember}>Add Member</button>
-    <button onClick={removeMember}>Remove Member</button>
-  </div>
 
-  <h3>Members</h3>
+      <div className="members-section">
+        <h2 className="section-title">Manage Members</h2>
+        <input type="text" placeholder="Enter member name" value={currentMember} onChange={(event) => setCurrentMember(event.target.value)} />
+        <div className="member-buttons">
+          <button onClick={addMember} disabled={saving}>Add Member</button>
+          <button onClick={removeMember} disabled={saving}>Remove Member</button>
+        </div>
+        <h3>Members</h3>
+        {members.map((member) => <p key={member._id} className="member-name">{member.name}</p>)}
+        {!members.length && <p className="member-name">No members yet. Add someone to get started.</p>}
+      </div>
 
-  {members.map((member, index) => (
-    <p key={index} className="member-name">
-      {member.name} {member.isActive ? '' : '(Removed)'}
-    </p>
-  ))}
-</div>
-<div className="add-expense-section">
+      <div className="add-expense-section">
+        <h2 className="section-title">Add Expense</h2>
+        <select value={category} onChange={(event) => setCategory(event.target.value)}>
+          <option value="">Select Category</option>
+          <option value="Food">🍔 Food</option>
+          <option value="Transport">🚕 Transport</option>
+          <option value="Accommodation">🏨 Accommodation</option>
+          <option value="Shopping">🛍️ Shopping</option>
+          <option value="Entertainment">🎉 Entertainment</option>
+          <option value="Other">📦 Other</option>
+        </select>
+        <input type="text" placeholder="Enter expense details" value={description} onChange={(event) => setDescription(event.target.value)} />
+        <input type="number" min="0.01" step="0.01" placeholder="Enter amount paid" value={amount} onChange={(event) => setAmount(event.target.value)} />
+        <select value={paidBy} onChange={(event) => setPaidBy(event.target.value)}>
+          <option value="">Who paid?</option>
+          {activeNames.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <button className="add-expense-btn" onClick={addExpense} disabled={saving || !members.length}>Add Expense</button>
+      </div>
 
-  <h2 className="section-title">Add Expense</h2>
-
-  {/* Expense Category */}
-  <select
-    value={category}
-    onChange={(e) => setCategory(e.target.value)}
-  >
-    <option value="">Select Category</option>
-    <option value="Food">🍔 Food</option>
-    <option value="Transport">🚕 Transport</option>
-    <option value="Accommodation">🏨 Accommodation</option>
-    <option value="Shopping">🛍️ Shopping</option>
-    <option value="Entertainment">🎉 Entertainment</option>
-    <option value="Other">📦 Other</option>
-  </select>
-
-  {/* Expense Description */}
-  <input
-    type="text"
-    placeholder="Enter expense details"
-    value={description}
-    onChange={(e) => setDescription(e.target.value)}
-  />
-
-  {/* Expense Amount */}
-  <input
-    type="number"
-    min="0"
-    step="0.01"
-    placeholder="Enter amount paid"
-    value={amount}
-    onChange={(e) => {
-      setAmount(e.target.value);
-      setError('');
-    }}
-  />
-
-  {/* Who Paid */}
-  <select
-    value={paidBy}
-    onChange={(e) => setPaidBy(e.target.value)}
-  >
-    <option value="">Who paid?</option>
-
-    {members
-      .filter(member => member.isActive)
-      .map((member, index) => (
-        <option key={index} value={member.name}>
-          {member.name}
-        </option>
-      ))}
-  </select>
-
-  {/* Add Expense Button */}
-  <button
-    className="add-expense-btn"
-    onClick={addExpense}
-  >
-    Add Expense
-  </button>
-
-  {/* Error Message */}
-  {error && <p className="error-message">{error}</p>}
-
-</div>
       <div className="expenses-section">
-      <h2 className="section-title">Expense List</h2>
-      {expenses.map((expense, index) => (
-        <div className="expense-item" key={index}>
-          <h3>{expense.description}</h3>
-          <p>Amount: ₹{expense.amount}</p>
-          <p>Paid By: {expense.paidBy}</p>
-          <p>Category: {expense.category}</p>
-
-           <button onClick={() => deleteExpense(index)}>
-      Delete
-    </button>
+        <h2 className="section-title">Expense List</h2>
+        {expenses.map((expense) => (
+          <div className="expense-item" key={expense._id}>
+            <h3>{expense.description}</h3>
+            <p>Amount: ₹{Number(expense.amount).toFixed(2)}</p>
+            <p>Paid By: {expense.paidBy}</p>
+            {expense.category && <p>Category: {expense.category}</p>}
+            {expense.date && <p>Date: {new Date(expense.date).toLocaleDateString()}</p>}
+            <button className="delete-btn" onClick={() => deleteExpense(expense._id)} disabled={saving}>Delete</button>
           </div>
-      ))}
+        ))}
+        {!expenses.length && <p className="member-name">No expenses yet.</p>}
       </div>
-      {members.map((member, index) => {
-        const amountFiltered = expenses
-          .filter(expense => expense.paidBy === member.name)
-          .reduce((sum, expense) => sum + expense.amount, 0);
-          const totalShare = expenses
-  .filter(expense => expense.participants.includes(member.name))
-  .reduce(
-    (sum, expense) => sum + expense.amount / expense.participants.length,
-    0
-  );
 
-       const balance = amountFiltered - totalShare;
-
-        return (
-          <div className="member-card" key={index}>
-            <h3>
-  {member.name} {member.isActive ? '' : '(Removed)'}
-</h3>
-            <p>Amount Paid: ₹{amountFiltered}</p>
-            <p>Balance: ₹{balance.toFixed(2)}
-            {balance > 0 ? " (Gets back)" : balance < 0 ? " (Owes)" : " (Settled)"}
-            </p>
-          </div>
-        );
+      {members.map((member) => {
+        const paid = expenses.filter((expense) => expense.paidBy === member.name).reduce((sum, expense) => sum + expense.amount, 0);
+        const share = expenses.filter((expense) => (expense.participants?.length ? expense.participants : activeNames).includes(member.name))
+          .reduce((sum, expense) => sum + expense.amount / (expense.participants?.length || activeNames.length || 1), 0);
+        const balance = paid - share;
+        return <div className="member-card" key={member._id}>
+          <h3>{member.name}</h3>
+          <p>Amount Paid: ₹{paid.toFixed(2)}</p>
+          <p>Balance: ₹{balance.toFixed(2)} {balance > 0 ? '(Gets back)' : balance < 0 ? '(Owes)' : '(Settled)'}</p>
+        </div>;
       })}
-      <h4 className="summary-text">Total Expenses: ₹{totalExpenses}</h4>
+      <h4 className="summary-text">Total Expenses: ₹{totalExpenses.toFixed(2)}</h4>
     </div>
   );
 }
+
 export default App;
