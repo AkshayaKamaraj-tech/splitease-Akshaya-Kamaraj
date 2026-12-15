@@ -31,6 +31,7 @@ function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingExpenseId, setEditingExpenseId] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -134,6 +135,72 @@ function App() {
     }
   }
 
+  function startEditing(expense) {
+  setEditingExpenseId(expense._id);
+  setDescription(expense.description);
+  setAmount(String(expense.amount));
+  setPaidBy(expense.paidBy);
+  setCategory(expense.category || '');
+  setError('');
+}
+
+async function updateExpense() {
+  if (!description.trim()) {
+    setError('Please enter an expense description!');
+    return;
+  }
+
+  if (amount === '' || !Number.isFinite(Number(amount)) || Number(amount) <= 0) {
+    setError('Please enter an amount above 0.');
+    return;
+  }
+
+  if (!paidBy) {
+    setError('Please select who paid!');
+    return;
+  }
+
+  setSaving(true);
+
+  try {
+    const updatedExpense = await request(`/expenses/${editingExpenseId}`, {
+      method: 'PUT',
+      body: JSON.stringify({
+        description: description.trim(),
+        amount: Number(amount),
+        paidBy,
+        category,
+      }),
+    });
+
+    setExpenses((previous) =>
+      previous.map((expense) =>
+        expense._id === editingExpenseId ? updatedExpense : expense
+      )
+    );
+
+    setEditingExpenseId(null);
+    setDescription('');
+    setAmount('');
+    setPaidBy('');
+    setCategory('');
+    setError('');
+  } catch (saveError) {
+    setError(saveError.message);
+  } finally {
+    setSaving(false);
+  }
+}
+
+function cancelEditing() {
+  setEditingExpenseId(null);
+  setDescription('');
+  setAmount('');
+  setPaidBy('');
+  setCategory('');
+  setError('');
+}
+
   async function deleteExpense(id) {
     setSaving(true);
     try {
@@ -200,7 +267,19 @@ function App() {
           <option value="">Who paid?</option>
           {activeNames.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
-        <button className="add-expense-btn" onClick={addExpense} disabled={saving || !members.length}>Add Expense</button>
+        <button
+  className="add-expense-btn"
+  onClick={editingExpenseId ? updateExpense : addExpense}
+  disabled={saving || !members.length}
+>
+  {editingExpenseId ? 'Update Expense' : 'Add Expense'}
+</button>
+
+{editingExpenseId && (
+  <button onClick={cancelEditing} disabled={saving}>
+    Cancel
+  </button>
+)}
       </div>
 
       <div className="expenses-section">
@@ -212,7 +291,20 @@ function App() {
             <p>Paid By: {expense.paidBy}</p>
             {expense.category && <p>Category: {expense.category}</p>}
             {expense.date && <p>Date: {new Date(expense.date).toLocaleDateString()}</p>}
-            <button className="delete-btn" onClick={() => deleteExpense(expense._id)} disabled={saving}>Delete</button>
+            <button
+  onClick={() => startEditing(expense)}
+  disabled={saving}
+>
+  Edit
+</button>
+
+<button
+  className="delete-btn"
+  onClick={() => deleteExpense(expense._id)}
+  disabled={saving}
+>
+  Delete
+</button>
           </div>
         ))}
         {!expenses.length && <p className="member-name">No expenses yet.</p>}
