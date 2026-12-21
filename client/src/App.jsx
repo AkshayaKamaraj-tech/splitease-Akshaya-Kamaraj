@@ -378,13 +378,37 @@ function App() {
   if (!user || !token) {
     return (
       <div className="app-container">
-        <div className="header">
-          <div className="title-sparkles">
-            <span>✦</span><span>✧</span><span>⋆</span>
-          </div>
-          <h1 className="app-title">SplitEasy</h1>
-          <p className="app-tagline">Every trip. Every expense. Easily split.</p>
-        </div>
+        \<div className="hero-header">   \<div className="hero-top">     \<div className="hero-brand">       \<span className="hero-plane">✈\</span>       \<div>         \<h1 className="app-title">SplitEasy\</h1>         \<p className="app-tagline">Travel • Split • Enjoy ♡\</p>       \</div>     \</div>
+
+```
+<div className="hero-illustration" aria-hidden="true">
+  <span className="hero-cloud cloud-one">☁</span>
+  <span className="hero-plane-large">✈</span>
+  <span className="hero-star star-one">✦</span>
+  <span className="hero-star star-two">✧</span>
+  <span className="hero-heart">♡</span>
+  <span className="flight-path">〰 〰 〰</span>
+</div>
+```
+
+&#x20; \</div>
+
+&#x20; \<div className="welcome-bar">     \<div>       \<p className="welcome-small">YOUR TRAVEL SPACE\</p>       \<h2>Hey, {user.name}! ♡\</h2>       \<p>Ready for your next adventure?\</p>     \</div>
+
+```
+<div className="profile-actions">
+  <div className="profile-avatar">
+    {user.name.charAt(0).toUpperCase()}
+  </div>
+  <button className="logout-btn" onClick={logout}>
+    Logout ↗
+  </button>
+</div>
+```
+
+&#x20; \</div>
+\</div>
+
 
         {error && <p className="error-message" role="alert">{error}</p>}
 
@@ -467,67 +491,122 @@ function App() {
 
       {error && <p className="error-message" role="alert">{error}</p>}
 
-      {!selectedGroup ? (
-        <>
-          <div className="trip-section">
-            <h2 className="section-title">Create a Group</h2>
+      {!selectedGroup ? (<>
+  <section className="dashboard-section">
+    <div className="dashboard-heading">
+      <div>
+        <p className="welcome-small">YOUR TRAVEL COLLECTION</p>
+        <h2 className="section-title">✈ My Groups</h2>
+        <p className="dashboard-subtitle">
+          All your adventures, together in one place.
+        </p>
+      </div>
 
-            <form onSubmit={createGroup}>
-              <input
-                type="text"
-                placeholder="Group name"
-                value={groupName}
-                onChange={(event) => setGroupName(event.target.value)}
-                required
-              />
+      <div className="group-count">
+        <span>{groups.length}</span>
+        <small>{groups.length === 1 ? 'Trip' : 'Trips'}</small>
+      </div>
+    </div>
 
-              <input
-                type="text"
-                placeholder="Members separated by commas"
-                value={groupMembers}
-                onChange={(event) => setGroupMembers(event.target.value)}
-                required
-              />
+    <div className="group-grid">
+      {groups.map((group, index) => (
+        <article className="group-card" key={group._id}>
+          <div className={`group-card-art group-art-${index % 3}`}>
+            <span className="group-art-icon">
+              {['✈', '☁', '🌍'][index % 3]}
+            </span>
+            <span className="group-art-sparkle">✦</span>
+            <span className="group-art-heart">♡</span>
+          </div>
 
-              <button type="submit" disabled={saving}>
-                {saving ? 'Creating…' : 'Create Group'}
+          <div className="group-card-content">
+            <h3>{group.name}</h3>
+
+            <p className="group-card-members">
+              ♡ {group.members.length} members
+            </p>
+
+            <div className="group-card-footer">
+              <button
+                className="open-group-btn"
+                onClick={() => openGroup(group)}
+                disabled={saving}
+              >
+                Explore Trip →
               </button>
-            </form>
 
-            <p>Enter between 2 and 6 unique member names.</p>
+              <button
+                className="delete-btn group-delete-btn"
+                onClick={() => deleteGroup(group._id)}
+                disabled={saving}
+                aria-label={`Delete ${group.name}`}
+                title="Delete group"
+              >
+                ✕
+              </button>
+            </div>
           </div>
+        </article>
+      ))}
+    </div>
 
-          <div className="members-section">
-            <h2 className="section-title">My Groups</h2>
+    {!groups.length && (
+      <div className="empty-groups">
+        <span>✈</span>
+        <h3>Your adventures start here!</h3>
+        <p>Create your first group and start splitting expenses.</p>
+      </div>
+    )}
+  </section>
 
-            {groups.map((group) => (
-              <div className="expense-item" key={group._id}>
-                <h3>{group.name}</h3>
-                <p>Members: {group.members.join(', ')}</p>
+  <section className="create-group-panel">
+    <div className="create-group-decoration" aria-hidden="true">
+      <span>✧</span>
+      <span>♡</span>
+      <span>✈</span>
+    </div>
 
-                <button
-                  onClick={() => openGroup(group)}
-                  disabled={saving}
-                >
-                  Open Group
-                </button>
+    <div className="create-group-heading">
+      <div>
+        <p className="welcome-small">PLAN SOMETHING NEW</p>
+        <h2>＋ Create a Group</h2>
+        <p>Going somewhere with friends? Let's make it easy!</p>
+      </div>
+      <span className="create-group-icon">🧳</span>
+    </div>
 
-                <button
-                  className="delete-btn"
-                  onClick={() => deleteGroup(group._id)}
-                  disabled={saving}
-                >
-                  Delete Group
-                </button>
-              </div>
-            ))}
+    <form onSubmit={createGroup} className="create-group-form">
+      <label htmlFor="group-name">Trip name</label>
+      <input
+        id="group-name"
+        type="text"
+        placeholder="e.g. Weekend in Goa"
+        value={groupName}
+        onChange={(event) => setGroupName(event.target.value)}
+        required
+      />
 
-            {!groups.length && (
-              <p className="member-name">No groups yet. Create your first group!</p>
-            )}
-          </div>
-        </>
-      ) : (
+      <label htmlFor="group-members">Who's coming along?</label>
+      <input
+        id="group-members"
+        type="text"
+        placeholder="Enter names separated by commas"
+        value={groupMembers}
+        onChange={(event) => setGroupMembers(event.target.value)}
+        required
+      />
+
+      <p className="form-hint">
+        ✧ Add between 2 and 6 unique member names.
+      </p>
+
+      <button type="submit" className="create-group-btn" disabled={saving}>
+        {saving ? 'Creating your group…' : 'Create Your Group ✈'}
+      </button>
+    </form>
+  </section>
+</>
+) : (
         <>
           <div className="trip-section">
             <button

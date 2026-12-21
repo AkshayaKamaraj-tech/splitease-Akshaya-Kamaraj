@@ -10,20 +10,25 @@
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: #121212;
   color: #ffffff;
   font-family: 'Poppins', sans-serif;
   overflow-x: hidden;
+  line-height: 1.6;
 }
 
 .app-container {
   width: 90%;
-  max-width: 950px;
+  max-width: 1050px;
   margin: 0 auto;
-  padding: 10px 15px 25px;
-  background-color: #121212;
+  padding: 15px 20px 40px;
   min-height: 100vh;
+  background-color: #121212;
 }
 
 /* ==============================
@@ -33,42 +38,40 @@ body {
 .header {
   position: relative;
   text-align: center;
-  padding: 20px 10px;
-  margin-bottom: 18px;
+  padding: 30px 10px 25px;
+  margin-bottom: 28px;
 }
 
 .app-title {
   color: #FF4F9A;
-  font-size: 30px;
+  font-size: 34px;
   font-weight: 700;
   letter-spacing: 2px;
-  text-shadow: 0 0 12px rgba(255, 79, 154, 0.3);
+  text-shadow: 0 0 15px rgba(255, 79, 154, 0.25);
 }
 
 .app-tagline {
   color: #bdbdbd;
-  font-size: 12px;
-  margin-top: 5px;
+  font-size: 13px;
+  margin-top: 6px;
+  letter-spacing: 0.3px;
 }
-
-/* Airplane decoration */
 
 .header::before {
   content: "✈";
   position: absolute;
-  left: 2%;
-  top: 2px;
-  font-size: 25px;
-  color: hsl(334, 100%, 65%);
+  left: 3%;
+  top: 8px;
+  font-size: 27px;
+  color: #FF4F9A;
   transform: rotate(-15deg);
 }
-
-/* Sparkles around title */
 
 .title-sparkles span {
   position: absolute;
   color: #FF4F9A;
   pointer-events: none;
+  animation: sparkle 3s ease-in-out infinite;
 }
 
 .title-sparkles span:nth-child(1) {
@@ -119,6 +122,17 @@ body {
   font-size: 14px;
 }
 
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
 /* ==============================
    SECTION CARDS
 ================================ */
@@ -128,22 +142,32 @@ body {
 .add-expense-section,
 .expenses-section,
 .balance-section {
-  background-color: #1E1E1E;
-  border: 1px solid #333333;
-  border-radius: 12px;
-  padding: 18px;
-  margin: 18px 0;
+  background: linear-gradient(145deg, #222222, #1b1b1b);
+  border: 1px solid #353535;
+  border-radius: 16px;
+  padding: 23px;
+  margin: 20px 0;
   width: 100%;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.trip-section:hover,
+.members-section:hover,
+.add-expense-section:hover,
+.expenses-section:hover,
+.balance-section:hover {
+  border-color: rgba(255, 79, 154, 0.35);
 }
 
 /* Section headings */
 
 .section-title {
   color: #FF4F9A;
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 600;
-  margin-bottom: 13px;
-  padding-bottom: 7px;
+  margin-bottom: 17px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #383838;
 }
 
@@ -155,20 +179,22 @@ input,
 select {
   display: block;
   width: 100%;
-  padding: 10px 12px;
-  margin: 8px 0;
+  padding: 12px 14px;
+  margin: 10px 0;
   background-color: #292929;
   color: #ffffff;
   border: 1px solid #444444;
-  border-radius: 7px;
+  border-radius: 9px;
   font-family: 'Poppins', sans-serif;
   font-size: 14px;
   outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus,
 select:focus {
   border-color: #FF4F9A;
+  box-shadow: 0 0 0 3px rgba(255, 79, 154, 0.12);
 }
 
 input::placeholder {
@@ -188,21 +214,30 @@ button {
   background-color: #FF4F9A;
   color: white;
   border: none;
-  border-radius: 7px;
-  padding: 9px 14px;
+  border-radius: 9px;
+  padding: 10px 17px;
   margin: 5px 4px 5px 0;
   font-family: 'Poppins', sans-serif;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 button:hover {
   background-color: #e63883;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 79, 154, 0.2);
 }
 
-/* Member buttons */
+button:active {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
 
 .member-buttons {
   display: flex;
@@ -210,16 +245,12 @@ button:hover {
   flex-wrap: wrap;
 }
 
-/* Add Expense button */
-
 .add-expense-btn {
   width: 100%;
-  margin-top: 10px;
-  padding: 11px;
+  margin-top: 12px;
+  padding: 13px;
   font-weight: 600;
 }
-
-/* Delete button */
 
 .delete-btn {
   background-color: #e0446b;
@@ -235,8 +266,12 @@ button:hover {
 
 .member-name {
   color: #eeeeee;
-  font-size: 13px;
-  margin: 7px 0;
+  font-size: 14px;
+  margin: 9px 0;
+  padding: 8px 12px;
+  background-color: #292929;
+  border-radius: 8px;
+  border-left: 3px solid #FF4F9A;
 }
 
 /* ==============================
@@ -246,23 +281,29 @@ button:hover {
 .expense-item {
   background-color: #292929;
   border: 1px solid #383838;
-  border-left: 3px solid #FF4F9A;
-  border-radius: 9px;
-  padding: 14px;
-  margin: 10px 0;
+  border-left: 4px solid #FF4F9A;
+  border-radius: 12px;
+  padding: 17px;
+  margin: 13px 0;
   overflow-wrap: anywhere;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.expense-item:hover {
+  transform: translateX(3px);
+  border-color: #FF4F9A;
 }
 
 .expense-item h3 {
   color: #FF4F9A;
-  font-size: 15px;
-  margin-bottom: 7px;
+  font-size: 16px;
+  margin-bottom: 9px;
 }
 
 .expense-item p {
   color: #cccccc;
   font-size: 13px;
-  margin: 4px 0;
+  margin: 5px 0;
 }
 
 /* ==============================
@@ -272,23 +313,28 @@ button:hover {
 .member-card {
   background-color: #292929;
   border: 1px solid #383838;
-  border-radius: 9px;
-  padding: 14px;
-  margin: 10px 0;
+  border-radius: 12px;
+  padding: 17px;
+  margin: 13px 0;
   overflow-wrap: anywhere;
+  transition: border-color 0.2s ease;
+}
+
+.member-card:hover {
+  border-color: #FF4F9A;
 }
 
 .member-card h3 {
   color: #FF4F9A;
-  font-size: 15px;
-  margin-bottom: 8px;
+  font-size: 16px;
+  margin-bottom: 9px;
 }
 
 .member-card p {
   color: #dddddd;
   font-size: 13px;
   margin: 5px 0;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 /* ==============================
@@ -297,9 +343,14 @@ button:hover {
 
 .summary-text {
   color: #FF4F9A;
-  font-size: 16px;
+  font-size: 17px;
+  font-weight: 600;
   text-align: center;
-  margin: 20px 0;
+  margin: 22px 0;
+  padding: 15px;
+  background-color: rgba(255, 79, 154, 0.07);
+  border: 1px solid rgba(255, 79, 154, 0.2);
+  border-radius: 10px;
 }
 
 /* ==============================
@@ -313,18 +364,41 @@ button:hover {
 }
 
 /* ==============================
-   MOBILE RESPONSIVENESS
+   RESPONSIVE DESIGN
 ================================ */
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  .app-container {
+    width: 94%;
+    padding: 12px 14px 30px;
+  }
 
+  .header {
+    padding: 24px 5px;
+    margin-bottom: 20px;
+  }
+
+  .app-title {
+    font-size: 30px;
+  }
+
+  .trip-section,
+  .members-section,
+  .add-expense-section,
+  .expenses-section,
+  .balance-section {
+    padding: 19px;
+  }
+}
+
+@media (max-width: 600px) {
   .app-container {
     width: 100%;
     padding: 8px 12px 20px;
   }
 
   .header {
-    padding: 18px 5px;
+    padding: 20px 5px;
     margin-bottom: 15px;
   }
 
@@ -370,14 +444,14 @@ button:hover {
   .add-expense-section,
   .expenses-section,
   .balance-section {
-    padding: 14px;
+    padding: 15px;
     margin: 14px 0;
   }
 
   input,
   select {
     font-size: 16px;
-    padding: 10px;
+    padding: 11px;
     margin: 7px 0;
   }
 
@@ -397,7 +471,7 @@ button:hover {
 
   .expense-item,
   .member-card {
-    padding: 12px;
+    padding: 13px;
     margin: 9px 0;
   }
 
@@ -414,4 +488,328 @@ button:hover {
   .summary-text {
     font-size: 14px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==============================
+   EXTRA DOODLES & DECORATIONS
+================================ */
+
+/* Decorative floating sparkles */
+.app-container {
+  position: relative;
+}
+
+.app-container::before {
+  content: "✧  ♡  ✦";
+  position: fixed;
+  top: 22%;
+  left: 3%;
+  color: #FF4F9A;
+  opacity: 0.18;
+  font-size: 22px;
+  letter-spacing: 12px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app-container::after {
+  content: "✦  ₊˚  ✧";
+  position: fixed;
+  bottom: 15%;
+  right: 3%;
+  color: #FF4F9A;
+  opacity: 0.2;
+  font-size: 24px;
+  letter-spacing: 8px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Small decorative corner details */
+.trip-section,
+.members-section,
+.add-expense-section,
+.expenses-section,
+.balance-section {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Tiny sparkle in card corners */
+.trip-section::after,
+.members-section::after,
+.add-expense-section::after,
+.expenses-section::after,
+.balance-section::after {
+  content: "✧";
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  color: #FF4F9A;
+  opacity: 0.35;
+  font-size: 19px;
+  pointer-events: none;
+}
+
+/* Decorative doodle below the header */
+.header::after {
+  content: "♡  ✈  ✧  ♡";
+  display: block;
+  color: #FF4F9A;
+  opacity: 0.65;
+  font-size: 17px;
+  letter-spacing: 12px;
+  margin-top: 15px;
+}
+
+/* Subtle hover sparkle on expense cards */
+.expense-item:hover::after {
+  content: "✦";
+  float: right;
+  color: #FF4F9A;
+  opacity: 0.8;
+}
+
+/* Keep decorative elements from interfering with content */
+.section-title,
+.expense-item h3,
+.expense-item p,
+.member-card h3,
+.member-card p {
+  position: relative;
+  z-index: 1;
+}
+
+/* Smaller doodles on mobile */
+@media (max-width: 600px) {
+  .app-container::before {
+    left: 1%;
+    font-size: 15px;
+  }
+
+  .app-container::after {
+    right: 1%;
+    font-size: 17px;
+  }
+
+  .header::after {
+    font-size: 14px;
+    letter-spacing: 8px;
+  }
+}
+
+/* =================================
+   TRAVEL HERO HEADER
+================================= */
+
+.hero-header {
+  position: relative;
+  background: linear-gradient(135deg, #251521, #30182a, #1e1e1e);
+  border: 1px solid rgba(255, 79, 154, 0.3);
+  border-radius: 22px;
+  padding: 28px;
+  margin: 20px 0 32px;
+  overflow: hidden;
+  box-shadow: 0 10px 35px rgba(255, 79, 154, 0.08);
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 135px;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  position: relative;
+  z-index: 2;
+}
+
+.hero-plane {
+  font-size: 35px;
+  color: #FF4F9A;
+}
+
+.hero-brand .app-title {
+  font-size: 38px;
+}
+
+.hero-illustration {
+  position: relative;
+  width: 220px;
+  height: 130px;
+}
+
+.hero-plane-large {
+  position: absolute;
+  top: 35px;
+  right: 45px;
+  font-size: 65px;
+  color: #FF4F9A;
+  transform: rotate(-15deg);
+  filter: drop-shadow(0 0 12px rgba(255, 79, 154, 0.5));
+}
+
+.hero-cloud {
+  position: absolute;
+  top: 5px;
+  left: 10px;
+  font-size: 35px;
+  color: #e7b5d0;
+  opacity: 0.8;
+}
+
+.hero-star {
+  position: absolute;
+  color: #FF4F9A;
+  font-size: 23px;
+}
+
+.star-one {
+  top: 15px;
+  right: 10px;
+}
+
+.star-two {
+  bottom: 5px;
+  left: 35px;
+}
+
+.hero-heart {
+  position: absolute;
+  bottom: 10px;
+  right: 20px;
+  font-size: 25px;
+  color: #FF4F9A;
+}
+
+.flight-path {
+  position: absolute;
+  bottom: 28px;
+  left: 55px;
+  color: #FF4F9A;
+  opacity: 0.7;
+  transform: rotate(-15deg);
+}
+
+.welcome-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 79, 154, 0.2);
+}
+
+.welcome-small {
+  color: #FF4F9A;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+}
+
+.welcome-bar h2 {
+  font-size: 21px;
+  margin-bottom: 3px;
+}
+
+.welcome-bar p:last-child {
+  color: #bdbdbd;
+  font-size: 12px;
+}
+
+.profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #FF4F9A;
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  border: 3px solid rgba(255, 255, 255, 0.15);
+}
+
+.logout-btn {
+  background: transparent;
+  border: 1px solid #FF4F9A;
+  color: #FF4F9A;
+}
+
+.logout-btn:hover {
+  background: #FF4F9A;
+  color: white;
+}
+
+/* =================================
+   DASHBOARD HEADING
+================================= */
+
+.dashboard-section {
+  margin: 25px 0;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.dashboard-heading .section-title {
+  border: none;
+  margin: 0;
+  padding: 0;
+  font-size: 23px;
+}
+
+.dashboard-subtitle {
+  color: #999;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.group-count {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: rgba(255, 79, 154, 0.1);
+  border: 1px solid rgba(255, 79, 154, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.group-count span {
+  color: #FF4F9A;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.group-count small {
+  color: #bbb;
+  font-size: 10px;
 }
