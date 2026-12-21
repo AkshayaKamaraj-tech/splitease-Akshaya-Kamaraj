@@ -1,39 +1,48 @@
 const mongoose = require('mongoose');
 
-const expenseSchema = new mongoose.Schema({
+const expenseSchema = new mongoose.Schema(
+  {
+    group: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Group',
+      required: true
+    },
+
     description: {
-        type: String,
-        required: true,
-        trim: true
+      type: String,
+      required: true,
+      trim: true
     },
 
     amount: {
-        type: Number,
-        required: true,
-        min: 0.01
+      type: Number,
+      required: true,
+      min: 0.01
     },
 
     paidBy: {
-        type: String,
-        required: true,
-        trim: true
+      type: String,
+      required: true,
+      trim: true
     },
 
     category: {
-        type: String,
-        trim: true,
-        default: ''
+      type: String,
+      trim: true,
+      default: ''
     },
 
     participants: {
-        type: [String],
-        default: []
+      type: [String],
+      default: []
     },
 
     date: {
-        type: Date,
-        default: Date.now
+      type: Date,
+      default: Date.now
     }
-});
+  },
+  { timestamps: true }
+);
 
 module.exports = mongoose.model('Expense', expenseSchema);
