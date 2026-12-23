@@ -4,6 +4,7 @@ const mongoose = require('mongoose');
 const Group = require('../models/Group');
 const Expense = require('../models/Expense');
 const authMiddleware = require('../middleware/authMiddleware');
+const { calculateSettlements } = require('../services/calculateSettlements');
 
 const router = express.Router();
 
@@ -21,6 +22,21 @@ async function findUserGroup(groupId, userId) {
     owner: userId
   });
 }
+
+// GET: Calculate the payments needed to settle this group's expenses.
+router.get('/:id/settlements', async (req, res) => {
+  try {
+    const group = await findUserGroup(req.params.id, req.user.id);
+    if (!group) {
+      return res.status(404).json({ message: 'Group not found.' });
+    }
+    const expenses = await Expense.find({ group: group._id });
+    return res.json(calculateSettlements(group.members, expenses));
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ message: 'Could not calculate settlements.' });
+  }
+});
 
 // GET: View all groups belonging to the logged-in user
 router.get('/', async (req, res) => {

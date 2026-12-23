@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './App.css';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
@@ -58,6 +58,29 @@ function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [settlementResult, setSettlementResult] = useState(null);
+  const [settlementAttempt, setSettlementAttempt] = useState(0);
+
+  // Reload the server's calculation whenever the selected group's expenses change.
+  useEffect(() => {
+    if (!selectedGroup || !token) return;
+    const controller = new AbortController();
+    request(`/groups/${selectedGroup._id}/settlements`, { signal: controller.signal }, token)
+      .then(data => {
+        if (!controller.signal.aborted) {
+          setSettlementResult({ groupId: selectedGroup._id, expenses, data });
+        }
+      })
+      .catch(loadError => {
+        if (!controller.signal.aborted) {
+          setSettlementResult({ groupId: selectedGroup._id, expenses, error: loadError.message });
+        }
+      });
+    return () => controller.abort();
+  }, [selectedGroup, expenses, token, settlementAttempt]);
+
+  const currentSettlement = settlementResult?.groupId === selectedGroup?._id &&
+    settlementResult?.expenses === expenses ? settlementResult : null;
 
   // Handle automatic logout after an unauthorized response.
   useEffect(() => {
@@ -361,11 +384,6 @@ function App() {
     }
   }
 
-  const totalExpenses = useMemo(
-    () => expenses.reduce((total, expense) => total + expense.amount, 0),
-    [expenses]
-  );
-
   if (loading) {
     return (
       <main className="app-container">
@@ -378,37 +396,15 @@ function App() {
   if (!user || !token) {
     return (
       <div className="app-container">
-        \<div className="hero-header">   \<div className="hero-top">     \<div className="hero-brand">       \<span className="hero-plane">✈\</span>       \<div>         \<h1 className="app-title">SplitEasy\</h1>         \<p className="app-tagline">Travel • Split • Enjoy ♡\</p>       \</div>     \</div>
-
-```
-<div className="hero-illustration" aria-hidden="true">
-  <span className="hero-cloud cloud-one">☁</span>
-  <span className="hero-plane-large">✈</span>
-  <span className="hero-star star-one">✦</span>
-  <span className="hero-star star-two">✧</span>
-  <span className="hero-heart">♡</span>
-  <span className="flight-path">〰 〰 〰</span>
-</div>
-```
-
-&#x20; \</div>
-
-&#x20; \<div className="welcome-bar">     \<div>       \<p className="welcome-small">YOUR TRAVEL SPACE\</p>       \<h2>Hey, {user.name}! ♡\</h2>       \<p>Ready for your next adventure?\</p>     \</div>
-
-```
-<div className="profile-actions">
-  <div className="profile-avatar">
-    {user.name.charAt(0).toUpperCase()}
-  </div>
-  <button className="logout-btn" onClick={logout}>
-    Logout ↗
-  </button>
-</div>
-```
-
-&#x20; \</div>
-\</div>
-
+        <header className="hero-header">
+          <div className="hero-brand">
+            <span className="hero-plane" aria-hidden="true">✈</span>
+            <div>
+              <h1 className="app-title">SplitEasy</h1>
+              <p className="app-tagline">Travel · Split · Enjoy</p>
+            </div>
+          </div>
+        </header>
 
         {error && <p className="error-message" role="alert">{error}</p>}
 
@@ -490,6 +486,8 @@ function App() {
       </div>
 
       {error && <p className="error-message" role="alert">{error}</p>}
+
+      {saving && <p role="status">Working on your request…</p>}
 
       {!selectedGroup ? (<>
   <section className="dashboard-section">
@@ -726,49 +724,51 @@ function App() {
 
           <div className="members-section">
             <h2 className="section-title">Group Summary</h2>
-
-            {selectedGroup.members.map((member) => {
-              const paid = expenses
-                .filter((expense) => expense.paidBy === member)
-                .reduce((sum, expense) => sum + expense.amount, 0);
-
-              const share = expenses
-                .filter((expense) =>
-                  expense.participants?.length
-                    ? expense.participants.includes(member)
-                    : true
-                )
-                .reduce(
-                  (sum, expense) =>
-                    sum +
-                    expense.amount /
-                      (expense.participants?.length ||
-                        selectedGroup.members.length),
-                  0
-                );
-
-              const balance = paid - share;
-
-              return (
-                <div className="member-card" key={member}>
-                  <h3>{member}</h3>
-                  <p>Amount Paid: ₹{paid.toFixed(2)}</p>
-                  <p>
-                    Balance: ₹{balance.toFixed(2)}{' '}
-                    {balance > 0
-                      ? '(Gets back)'
-                      : balance < 0
-                        ? '(Owes)'
-                        : '(Settled)'}
-                  </p>
-                </div>
-              );
-            })}
-
-            <h4 className="summary-text">
-              Total Expenses: ₹{totalExpenses.toFixed(2)}
-            </h4>
+            {!currentSettlement ? (
+              <p role="status">Loading summary...</p>
+            ) : currentSettlement.error ? (
+              <p className="error-message" role="alert">{currentSettlement.error}</p>
+            ) : (
+              <>
+                {currentSettlement.data.balances.map(({ member, paid, share, balance }) => (
+                  <div className="member-card" key={member}>
+                    <h3>{member}</h3>
+                    <p>Amount paid: ₹{paid.toFixed(2)}</p>
+                    <p>Share: ₹{share.toFixed(2)}</p>
+                    <p>{balance > 0 ? 'Gets back' : balance < 0 ? 'Owes' : 'Settled'} ₹{Math.abs(balance).toFixed(2)}</p>
+                  </div>
+                ))}
+                <h4 className="summary-text">Total Expenses: ₹{currentSettlement.data.total.toFixed(2)}</h4>
+              </>
+            )}
           </div>
+
+          <section className="balance-section" aria-labelledby="settle-title">
+            <h2 id="settle-title" className="section-title">Settle Up</h2>
+            {!currentSettlement ? (
+              <p role="status">Calculating payments…</p>
+            ) : currentSettlement.error ? (
+              <>
+                <p className="error-message" role="alert">{currentSettlement.error}</p>
+                <button onClick={() => {
+                  setSettlementResult(null);
+                  setSettlementAttempt(attempt => attempt + 1);
+                }}>Retry</button>
+              </>
+            ) : (
+              <>
+                <p>Total: ₹{currentSettlement.data.total.toFixed(2)}</p>
+                <p>Average share per person: ₹{currentSettlement.data.sharePerPerson.toFixed(2)}</p>
+                {currentSettlement.data.payments.length ? (
+                  <ul className="payment-list">
+                    {currentSettlement.data.payments.map(({ from, to, amount }, index) => (
+                      <li key={index}>{from} pays {to} ₹{amount.toFixed(2)}</li>
+                    ))}
+                  </ul>
+                ) : <p role="status">All settled. No payments needed.</p>}
+              </>
+            )}
+          </section>
         </>
       )}
     </div>

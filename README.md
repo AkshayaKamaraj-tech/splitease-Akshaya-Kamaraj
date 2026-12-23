@@ -1,4 +1,61 @@
-﻿SplitEasy
+# SplitEasy
+
+## Week 4 - Settle Up
+
+Open a group to see balances and the payments needed to settle it. The server
+splits the total equally across the group and matches the largest debt with
+the largest credit until balances are cleared. Calculations use paise. When
+the total cannot be divided evenly, the first members in the group receive
+one extra paisa of share each. The displayed average can differ from an
+individual share by one paisa.
+
+The protected `GET /api/groups/:id/settlements` endpoint returns `total`,
+`sharePerPerson` (the rounded average), `balances` with each member's paid
+amount, share and balance, and `payments` with `from`, `to` and `amount`.
+Positive balances receive money. Negative balances owe money.
+
+Run the automated tests and client checks from the project root.
+
+```sh
+npm test --prefix server
+npm run lint --prefix client
+npm run build --prefix client
+```
+
+## Deployment
+
+### Render backend
+
+1. Create a Web Service from this repository with root directory `server`.
+2. Use `npm ci` for the build command and `npm start` for the start command.
+3. Set `MONGO_URI` to the MongoDB Atlas connection string and `JWT_SECRET` to
+   a strong random secret. Set `CLIENT_URL` to the exact Vercel origin, with
+   no trailing slash. Render supplies `PORT`.
+4. Configure Atlas Network Access to allow the backend's outbound addresses.
+   If your hosting setup requires `0.0.0.0/0`, use strong database credentials
+   and a database user with limited permissions. This setting permits
+   connections from any IP address.
+5. Verify `/api/health` on the Render service.
+
+### Vercel frontend
+
+1. Import this repository into Vercel with root directory `client` and the
+   Vite preset. Use `npm run build` and output directory `dist`.
+2. Set `VITE_API_URL` to the Render service URL followed by `/api`.
+3. Deploy, then set Render's `CLIENT_URL` to the deployed Vercel origin.
+   Redeploy after changing the frontend environment variable, since Vite
+   embeds it at build time.
+4. Check registration, login, group creation, expenses and Settle Up on the
+   live app. Use a second account to check that another user's groups are private.
+
+The free Render service may sleep when idle. The first request after a break
+can take about a minute. Keep real credentials in hosting environment settings
+or local `.env` files, and never commit them.
+
+For submission, add the deployed app link, the backend `/api/health` link,
+and the repository link to the Week 4 submission form. Add screenshots of the
+live dashboard and Settle Up to this README after deployment.
+
 SplitEasy is a full-stack expense-splitting application built using React, Node.js, Express, and MongoDB.
 It allows users to register, log in, create groups for trips or shared activities, record expenses, track individual contributions, and view group-wise expense summaries.
 The application uses JWT authentication to protect user data and MongoDB Atlas to store information persistently.
@@ -92,7 +149,7 @@ Configure the following environment variables:
 PORT=5000
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_random_secret_key
-CLIENT_ORIGIN=http://localhost:5173
+CLIENT_URL=http://localhost:5173
 Replace the MongoDB placeholder with your MongoDB Atlas connection string.
 Use a strong, random JWT secret. Keep the .env file private and never commit actual credentials to GitHub.
 3. Configure the Frontend
@@ -114,9 +171,48 @@ API Endpoints
 All group and expense endpoints require a valid JWT access token in the Authorization header:
 Authorization: Bearer <token>
 Authentication
-MethodEndpointDescriptionPOST/api/auth/registerRegister a new userPOST/api/auth/loginLog in an existing userGET/api/auth/meRetrieve the authenticated user's detailsGroup Management
-MethodEndpointDescriptionGET/api/groupsRetrieve the logged-in user's groupsPOST/api/groupsCreate a new groupDELETE/api/groups/:idDelete a group and its expensesExpense Management
-MethodEndpointDescriptionGET/api/groups/:id/expensesRetrieve expenses belonging to a groupPOST/api/groups/:id/expensesAdd an expense to a groupPUT/api/groups/:id/expenses/:expenseIdUpdate an existing expenseDELETE/api/groups/:id/expenses/:expenseIdDelete an expenseValidation and Security
+Method
+Endpoint
+Description
+POST
+/api/auth/register
+Register a new user
+POST
+/api/auth/login
+Log in an existing user
+GET
+/api/auth/me
+Retrieve the authenticated user's details
+Group Management
+Method
+Endpoint
+Description
+GET
+/api/groups
+Retrieve the logged-in user's groups
+POST
+/api/groups
+Create a new group
+DELETE
+/api/groups/:id
+Delete a group and its expenses
+Expense Management
+Method
+Endpoint
+Description
+GET
+/api/groups/:id/expenses
+Retrieve expenses belonging to a group
+POST
+/api/groups/:id/expenses
+Add an expense to a group
+PUT
+/api/groups/:id/expenses/:expenseId
+Update an existing expense
+DELETE
+/api/groups/:id/expenses/:expenseId
+Delete an expense
+Validation and Security
 • User names and email addresses are required during registration.
 • Email addresses are stored in lowercase and must be unique.
 • Passwords must contain at least six characters.

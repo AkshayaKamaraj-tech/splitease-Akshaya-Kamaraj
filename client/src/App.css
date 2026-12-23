@@ -353,6 +353,19 @@ button:focus-visible {
   border-radius: 10px;
 }
 
+.payment-list {
+  padding-left: 1.4rem;
+  margin-top: 1rem;
+}
+
+.payment-list li {
+  padding: 0.65rem;
+  margin: 0.5rem 0;
+  background: #292929;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
 /* ==============================
    ERROR MESSAGE
 ================================ */
@@ -812,4 +825,53 @@ button:focus-visible {
 .group-count small {
   color: #bbb;
   font-size: 10px;
+}
+
+.group-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+}
+
+.group-card,
+.create-group-panel,
+.empty-groups {
+  background: #222;
+  border: 1px solid #383838;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.group-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-height: 85px;
+  color: #ff9ac6;
+  background: linear-gradient(135deg, #382037, #49223b);
+}
+
+.group-art-icon { font-size: 32px; }
+.group-card-content, .create-group-panel, .empty-groups { padding: 20px; }
+.group-card-content h3, .create-group-heading h2 { overflow-wrap: anywhere; }
+.group-card-members, .form-hint { color: #ccc; font-size: 14px; }
+.group-card-footer, .create-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.create-group-panel { margin: 24px 0; }
+.create-group-form label { display: block; margin-top: 12px; }
+.empty-groups { text-align: center; }
+.balance-section, .members-section, .trip-section { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .dashboard-heading { gap: 12px; }
+  .group-count { flex-shrink: 0; }
+  .create-group-panel, .group-card-content, .empty-groups { padding: 15px; }
+  .group-card-footer button { min-height: 44px; }
+  .hero-header { padding: 18px; }
 }

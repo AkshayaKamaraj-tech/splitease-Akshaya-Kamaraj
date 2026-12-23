@@ -11,9 +11,12 @@ const port = process.env.PORT || 5000;
 
 // CORS configuration
 app.use((req, res, next) => {
-  const allowedOrigin = process.env.CLIENT_ORIGIN || '*';
+  const allowedOrigin = process.env.CLIENT_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 
-  res.header('Access-Control-Allow-Origin', allowedOrigin);
+  res.vary('Origin');
+  if (req.headers.origin === allowedOrigin.replace(/\/$/, '')) {
+    res.header('Access-Control-Allow-Origin', req.headers.origin);
+  }
   res.header(
     'Access-Control-Allow-Methods',
     'GET,POST,PUT,DELETE,OPTIONS'
@@ -35,6 +38,10 @@ app.use(express.json());
 // Home route
 app.get('/', (req, res) => {
   res.send('SplitEasy is running!');
+});
+
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok' });
 });
 
 // API routes
